@@ -1,0 +1,71 @@
+/* Reset básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* Container principal */
+.login-container {
+  background: #1e1e2f;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+  text-align: center;
+  width: 300px;
+}
+
+.login-container h2 {
+  margin-bottom: 20px;
+  color: #00d8ff;
+}
+
+/* Inputs */
+#loginForm input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 6px;
+  background: #2e2e3e;
+  color: #fff;
+  font-size: 14px;
+}
+
+#loginForm input::placeholder {
+  color: #ccc;
+}
+
+/* Botão */
+#loginForm button {
+  width: 100%;
+  padding: 12px;
+  background-color: #00d8ff;
+  color: #000;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#loginForm button:hover {
+  background-color: #00b6d6;
+}
+
+/* Mensagem de erro */
+#error-message {
+  color: #ff6b6b;
+  margin-top: 10px;
+  font-size: 14px;
+}

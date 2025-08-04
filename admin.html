@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style-admin.css">
+
+  <title>Painel Admin - Cardápio</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 0;
+      margin: 0;
+      background: linear-gradient(120deg, #f6f9fc, #e2ecf3);
+      color: #333;
+    }
+    header {
+      background-color: #2b7a78;
+      padding: 20px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+    h1, h2 {
+      margin: 0 0 10px 0;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 20px;
+      gap: 20px;
+    }
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 500px;
+    }
+    input, textarea, select, button {
+      display: block;
+      margin: 10px 0;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    button {
+      background-color: #3aafa9;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #2b7a78;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #f1f1f1;
+      padding: 10px;
+      margin: 8px 0;
+      border-left: 5px solid #3aafa9;
+      border-radius: 4px;
+      position: relative;
+    }
+    .timestamp {
+      font-size: 12px;
+      color: #666;
+    }
+    .delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: #e74c3c;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      background-color: #c0392b;
+    }
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    @media (max-width: 600px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Painel do Administrador</h1>
+    <p>Gerencie seus produtos e acompanhe os pedidos em tempo real</p>
+    <button class="logout-btn" onclick="logout()">Sair</button>
+  </header>
+
+  <div class="container">
+    <div class="box">
+      <h2>Adicionar Produto</h2>
+      <form id="formProduto">
+        <input type="text" id="nome" placeholder="Nome do produto" required />
+        <select id="categoria">
+          <option value="sanduíches">Sanduíches</option>
+          <option value="bebidas">Bebidas</option>
+          <option value="sobremesas">Sobremesas</option>
+        </select>
+        <input type="number" id="preco" placeholder="Preço (R$)" step="0.01" required />
+        <input type="text" id="imagem" placeholder="URL da imagem" />
+        <button type="submit">Adicionar</button>
+      </form>
+    </div>
+
+    <div class="box">
+      <h2>Pedidos Recebidos</h2>
+      <ul id="listaPedidos"></ul>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const token = localStorage.getItem('token');
+
+    // Proteção da página
+    if (!token) {
+      window.location.href = '/login.html';
+    }
+
+    document.getElementById('formProduto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const produto = {
+        name: document.getElementById('nome').value,
+        category: document.getElementById('categoria').value,
+        price: parseFloat(document.getElementById('preco').value),
+        image: document.getElementById('imagem').value
+      };
+
+      const res = await fetch(`${API_URL}/products/add`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(produto)
+      });
+
+      const data = await res.json();
+      alert(data.message || 'Produto adicionado!');
+      e.target.reset();
+    });
+
+    async function carregarPedidos() {
+      const res = await fetch(`${API_URL}/orders`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const pedidos = await res.json();
+      const lista = document.getElementById('listaPedidos');
+      lista.innerHTML = '';
+
+      pedidos.reverse().forEach(pedido => {
+        const item = document.createElement('li');
+        item.innerHTML = `
+          <strong>${pedido.customerName}</strong><br>
+          Itens: ${pedido.items.map(i => i.name).join(', ')}<br>
+          Total: R$${pedido.total.toFixed(2)}<br>
+          <span class="timestamp">${new Date(pedido.createdAt).toLocaleString()}</span>
+          <button class="delete-btn" onclick="deletarPedido('${pedido._id}')">Excluir</button>
+        `;
+        lista.appendChild(item);
+      });
+    }
+
+    async function deletarPedido(id) {
+      if (confirm('Tem certeza que deseja excluir este pedido?')) {
+        await fetch(`${API_URL}/orders/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        carregarPedidos();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/login.html';
+    }
+
+    carregarPedidos();
+    setInterval(carregarPedidos, 5000);
+  </script>
+</body>
+</html>
